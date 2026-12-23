@@ -491,5 +491,32 @@ describe('Config Schema Validation', () => {
         "  - /options/maxFrameSize: only valid with transport 'bare-rpc'."
       )
     })
+
+    it('should reject unknown top-level keys and name them in the error', () => {
+      const config = {
+        ...REQUIRED,
+        networks: { ethereum: { package: '@tetherto/wdk-wallet-evm' } },
+        allowedMethod: { ethereum: { methods: ['getAddress'] } },
+        allowedModuleMethod: { addressBook: { methods: ['list'] } }
+      }
+
+      expect(() => validateConfig(config)).toThrow(
+        'Invalid configuration:\n' +
+        "  - root: must NOT have additional properties 'allowedMethod'\n" +
+        "  - root: must NOT have additional properties 'allowedModuleMethod'"
+      )
+    })
+
+    it('should name unknown nested keys inside allowedMethods', () => {
+      const config = {
+        ...REQUIRED,
+        networks: { ethereum: { package: '@tetherto/wdk-wallet-evm' } },
+        allowedMethods: { ethereum: { method: ['getAddress'] } }
+      }
+
+      expect(() => validateConfig(config)).toThrow(
+        "  - /allowedMethods/ethereum: must NOT have additional properties 'method'"
+      )
+    })
   })
 })
